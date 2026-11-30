@@ -13,8 +13,6 @@
 #ifndef BITCOINEXCHANGE_HPP
 #define BITCOINEXCHANGE_HPP
 
-#include <iostream>
-#include <fstream>
 #include <map>
 #include <string>
 
@@ -34,9 +32,6 @@ class BitcoinExchange
 
         void loadDatabase(const std::string &filename);
         void processInputFile(const std::string &inputFile);
-
-
-
 };
 
 #endif

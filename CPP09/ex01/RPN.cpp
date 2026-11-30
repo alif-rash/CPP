@@ -1,5 +1,11 @@
 #include "RPN.hpp"
-#include <cctype>
+#include <iostream>
+#include <stdexcept>
+
+static bool isWhitespace(char c)
+{
+    return (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f');
+}
 
 RPN::RPN() {}
 
@@ -21,18 +27,20 @@ RPN::~RPN() {}
 
 void RPN::calculate(const std::string &expression)
 {
+    while (!_stack.empty())
+        _stack.pop();
     if (expression.empty())
         throw std::runtime_error("Error");
     for (size_t i = 0; i < expression.length(); ++i) 
     {
         char c = expression[i];
-        if (std::isspace(c))
+        if (isWhitespace(c))
             continue;
 
-        if (i + 1 < expression.length() && !std::isspace(expression[i + 1]))
+        if (i + 1 < expression.length() && !isWhitespace(expression[i + 1]))
             throw std::runtime_error("Error");
             
-        if (std::isdigit(c)) 
+        if (c >= '0' && c <= '9') 
             _stack.push(c - '0');
         else if (c == '+' || c == '-' || c == '*' || c == '/')
         {

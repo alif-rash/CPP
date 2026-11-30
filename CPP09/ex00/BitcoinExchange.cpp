@@ -12,8 +12,9 @@
 
 #include "BitcoinExchange.hpp"
 #include <cstdlib>
-#include <iomanip>
-#include <cctype>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
 
 BitcoinExchange::BitcoinExchange() {}
 
@@ -33,13 +34,11 @@ BitcoinExchange::~BitcoinExchange() {}
 
 std::string BitcoinExchange::trim(const std::string &str)
 {
-    size_t start = 0;
-    while (start < str.length() && std::isspace(str[start]))
-        start++;
-    size_t end = str.length();
-    while (end > start && std::isspace(str[end - 1]))
-        end--;
-    return str.substr(start, end-start);
+    size_t start = str.find_first_not_of(" \t\n\r\v\f");
+    if (start == std::string::npos)
+        return "";
+    size_t end = str.find_last_not_of(" \t\n\r\v\f");
+    return str.substr(start, end - start + 1);
 }
 
 void BitcoinExchange::loadDatabase(const std::string &filename)
@@ -69,7 +68,6 @@ void BitcoinExchange::loadDatabase(const std::string &filename)
         double value = std::strtod(line.substr(commaPos + 1).c_str(), NULL);
         exchangeRates[date] = value;
     }
-    file.close();
 }
 
 bool BitcoinExchange::isValidDate(const std::string &date){
@@ -78,7 +76,7 @@ bool BitcoinExchange::isValidDate(const std::string &date){
     for (size_t i = 0; i < date.length(); i++){
         if(i == 4 || i == 7)
             continue;
-        if (!std::isdigit(date[i]))
+        if (date[i] < '0' || date[i] > '9')
             return false;
     }
     int year = std::atoi(date.substr(0, 4).c_str());
@@ -101,22 +99,30 @@ bool BitcoinExchange::isValidValue(const std::string &valStr, double &value){
         std::cout << "Error: bad input => " << valStr << std::endl;
         return false;
     }
-    char *end;
-    value = std::strtod(valStr.c_str(), &end);
-    if (end == valStr.c_str())
+    size_t i = 0;
+    if (valStr[i] == '+' || valStr[i] == '-')
+        i++;
+    bool hasDigit = false;
+    bool hasDot = false;
+    for (; i < valStr.length(); i++)
     {
-        std::cout << "Error: bad input => " << valStr << std::endl;
-        return false;
-    }
-    while (*end){
-        if (!std::isspace(*end))
+        if (valStr[i] >= '0' && valStr[i] <= '9')
+            hasDigit = true;
+        else if (valStr[i] == '.' && !hasDot)
+            hasDot = true;
+        else
         {
             std::cout << "Error: bad input => " << valStr << std::endl;
             return false;
         }
-        end++;
     }
-    if (value < 0 || (value == 0.0 && valStr.find('-') != std::string::npos)){
+    if (!hasDigit)
+    {
+        std::cout << "Error: bad input => " << valStr << std::endl;
+        return false;
+    }
+    value = std::strtod(valStr.c_str(), NULL);
+    if (value < 0 || (value == 0.0 && valStr[0] == '-')){
         std::cout << "Error: not a positive number." << std::endl;
         return false;
     }
@@ -155,26 +161,22 @@ void BitcoinExchange::processInputFile(const std::string &inputFile)
 
     while(std::getline(file, line))
     {
-        if (line.empty())
+        std::string trimmed = trim(line);
+        if (trimmed.empty())
             continue;
         
-        size_t pipePos = line.find('|');
-        if (pipePos == std::string::npos || line.find('|', pipePos + 1) != std::string::npos)
+        size_t pipePos = trimmed.find(" | ");
+        if (pipePos == std::string::npos)
         {
-            std::cout << "Error: bad input => " << line << std::endl;
+            std::cout << "Error: bad input => " << trimmed << std::endl;
             continue;
         }
         
-        std::string date = trim(line.substr(0, pipePos));
-        std::string valStr = trim(line.substr(pipePos + 1));
+        std::string date = trimmed.substr(0, pipePos);
+        std::string valStr = trimmed.substr(pipePos + 3);
         if (date.empty() || !isValidDate(date))
         {
-            std::cout << "Error: bad input => " << (date.empty() ? line : date) << std::endl;
-            continue;
-        }
-        if (valStr.empty())
-        {
-            std::cout << "Error: bad input => " << line << std::endl;
+            std::cout << "Error: bad input => " << (date.empty() ? trimmed : date) << std::endl;
             continue;
         }
         double value;

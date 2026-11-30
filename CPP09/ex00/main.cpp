@@ -11,6 +11,8 @@
 /* ************************************************************************** */
 
 #include "BitcoinExchange.hpp"
+#include <exception>
+#include <iostream>
 
 
 int main(int ac, char **av)
@@ -29,6 +31,7 @@ int main(int ac, char **av)
 	catch (std::exception &e)
 	{
 		std::cout << e.what() << std::endl;
+		return (1);
 	}
 
 	return (0);

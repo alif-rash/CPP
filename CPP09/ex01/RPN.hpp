@@ -1,11 +1,9 @@
 #ifndef RPN_HPP
 #define RPN_HPP
 
-#include <iostream>
-#include <string>
 #include <list>
 #include <stack>
-#include <cctype>
+#include <string>
 
 class RPN 
 {
