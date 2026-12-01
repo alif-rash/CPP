@@ -1,4 +1,5 @@
 #include "PmergeMe.hpp"
+#include <iostream>
 
 int main(int ac, char **av)
 {
@@ -9,6 +10,5 @@ int main(int ac, char **av)
     }
 
     PmergeMe sorter;
-    sorter.run(ac, av);
-    return 0;
+    return sorter.run(ac, av);
 }

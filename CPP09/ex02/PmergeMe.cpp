@@ -1,10 +1,12 @@
 #include "PmergeMe.hpp"
 #include <algorithm>
-#include <utility>
-#include <cstdlib>
-#include <climits>
 #include <cerrno>
+#include <climits>
+#include <cstdlib>
+#include <ctime>
 #include <iomanip>
+#include <iostream>
+#include <utility>
 
 PmergeMe::PmergeMe() {}
 
@@ -25,16 +27,12 @@ PmergeMe &PmergeMe::operator=(const PmergeMe &other)
 
 PmergeMe::~PmergeMe() {}
 
-size_t PmergeMe::getJacobsthal(size_t n)
+std::size_t PmergeMe::getJacobsthal(std::size_t n)
 {
     if (n == 0) return 0;
     if (n == 1) return 1;
     return getJacobsthal(n - 1) + 2 * getJacobsthal(n - 2);
 }
-
-// ----------------------------------------------------
-// Vector Implementation
-// ----------------------------------------------------
 
 void PmergeMe::insertBinaryVector(std::vector<int> &sorted, int val)
 {
@@ -118,10 +116,6 @@ std::vector<int> PmergeMe::mergeInsertSortVect(const std::vector<int> &input)
     return result;
 }
 
-// ----------------------------------------------------
-// Deque Implementation
-// ----------------------------------------------------
-
 void PmergeMe::insertBinaryDeque(std::deque<int> &sorted, int val)
 {
     std::deque<int>::iterator it = std::lower_bound(sorted.begin(), sorted.end(), val);
@@ -204,22 +198,14 @@ std::deque<int> PmergeMe::mergeInsertSortDeque(const std::deque<int> &input)
     return result;
 }
 
-// ----------------------------------------------------
-// Runner & Input Parsing
-// ----------------------------------------------------
-
 int PmergeMe::run(int ac, char **av)
 {
-    if (ac < 2)
-    {
-        std::cerr << "Error" << std::endl;
-        return 1;
-    }
+    _vec.clear();
+    _deq.clear();
 
     for (int i = 1; i < ac; i++)
     {
-        std::string arg = av[i];
-        if (arg.empty())
+        if (av[i][0] < '0' || av[i][0] > '9')
         {
             std::cerr << "Error" << std::endl;
             return 1;
@@ -229,39 +215,36 @@ int PmergeMe::run(int ac, char **av)
         errno = 0;
         long val = std::strtol(av[i], &endptr, 10);
 
-        if (endptr == av[i] || *endptr != '\0' || errno == ERANGE || val < 0 || val > INT_MAX)
+        if (*endptr != '\0' || errno == ERANGE || val <= 0 || val > INT_MAX)
         {
             std::cerr << "Error" << std::endl;
             return 1;
         }
-
-        _vec.push_back(static_cast<int>(val));
-        _deq.push_back(static_cast<int>(val));
     }
 
-    // Print Before
     std::cout << "Before: ";
-    for (size_t i = 0; i < _vec.size(); i++)
+    for (int i = 1; i < ac; i++)
     {
-        std::cout << _vec[i];
-        if (i + 1 < _vec.size())
+        std::cout << std::strtol(av[i], NULL, 10);
+        if (i + 1 < ac)
             std::cout << " ";
     }
     std::cout << std::endl;
 
-    // Vector sort & timing
     std::clock_t startVec = std::clock();
+    for (int i = 1; i < ac; i++)
+        _vec.push_back(static_cast<int>(std::strtol(av[i], NULL, 10)));
     _vec = mergeInsertSortVect(_vec);
     std::clock_t endVec = std::clock();
     double timeVec = static_cast<double>(endVec - startVec) / CLOCKS_PER_SEC * 1000000.0;
 
-    // Deque sort & timing
     std::clock_t startDeq = std::clock();
+    for (int i = 1; i < ac; i++)
+        _deq.push_back(static_cast<int>(std::strtol(av[i], NULL, 10)));
     _deq = mergeInsertSortDeque(_deq);
     std::clock_t endDeq = std::clock();
     double timeDeq = static_cast<double>(endDeq - startDeq) / CLOCKS_PER_SEC * 1000000.0;
 
-    // Print After
     std::cout << "After:  ";
     for (size_t i = 0; i < _vec.size(); i++)
     {
@@ -271,7 +254,6 @@ int PmergeMe::run(int ac, char **av)
     }
     std::cout << std::endl;
 
-    // Print Timings
     std::cout << "Time to process a range of " << _vec.size()
               << " elements with std::vector : " << std::fixed << std::setprecision(5) << timeVec << " us" << std::endl;
     std::cout << "Time to process a range of " << _deq.size()

@@ -1,11 +1,9 @@
 #ifndef PMERGEME_HPP
 #define PMERGEME_HPP
 
-#include <iostream>
-#include <string>
-#include <vector>
+#include <cstddef>
 #include <deque>
-#include <ctime>
+#include <vector>
 
 class PmergeMe
 {
@@ -13,7 +11,7 @@ class PmergeMe
         std::vector<int> _vec;
         std::deque<int> _deq;
 
-        static size_t getJacobsthal(size_t n);
+        static std::size_t getJacobsthal(std::size_t n);
 
         static std::vector<int> mergeInsertSortVect(const std::vector<int> &input);
         static void insertBinaryVector(std::vector<int> &sorted, int val); 
