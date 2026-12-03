@@ -205,7 +205,10 @@ int PmergeMe::run(int ac, char **av)
 
     for (int i = 1; i < ac; i++)
     {
-        if (av[i][0] < '0' || av[i][0] > '9')
+        const char *num = av[i];
+        if (num[0] == '+')
+            num++;
+        if (num[0] < '0' || num[0] > '9')
         {
             std::cerr << "Error" << std::endl;
             return 1;
